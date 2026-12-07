@@ -5,6 +5,10 @@ spring:
     password:
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
   flyway:
-    enabled: false
+    enabled: true
+
+app:
+  mercado-livre:
+    base-url: https://api.mercadolibre.com

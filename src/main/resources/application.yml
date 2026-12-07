@@ -12,6 +12,17 @@ spring:
   flyway:
     enabled: true
 
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+logging:
+  structured:
+    format:
+      console: ecs
+
 app:
   whatsapp:
     api-url: ${WHATSAPP_API_URL:https://graph.facebook.com/v21.0}
