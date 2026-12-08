@@ -80,6 +80,24 @@ class RuleRunTests {
 				.andExpect(jsonPath("$.correlationId").isNotEmpty());
 	}
 
+	@Test
+	void normalizesMarketplaceBeforeCollectorLookup() throws Exception {
+		jdbc.update("UPDATE filter_rule SET marketplace = ' mercado_livre ' WHERE id = ?", ruleId);
+		when(collector.collect(eq("shampoo"), any())).thenReturn(List.of(product("100.00")));
+		mvc.perform(post("/api/rules/{id}/run-now", ruleId).with(user("admin")).with(csrf()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].externalId").value("MLB1"));
+	}
+
+	@Test
+	void listsAvailableMarketplacesWhenCollectorIsUnavailable() throws Exception {
+		jdbc.update("UPDATE filter_rule SET marketplace = 'SHOPEE' WHERE id = ?", ruleId);
+		mvc.perform(post("/api/rules/{id}/run-now", ruleId).with(user("admin")).with(csrf()))
+				.andExpect(status().isUnprocessableEntity())
+				.andExpect(jsonPath("$.message")
+						.value("Coletor nao disponivel para o marketplace da regra. Disponiveis: MERCADO_LIVRE"));
+	}
+
 	private ProductData product(String price) {
 		return new ProductData("MERCADO_LIVRE", "MLB1", "Shampoo", null, new BigDecimal(price),
 				null, null, null, null, null, "https://example.test/item");

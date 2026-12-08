@@ -34,16 +34,24 @@ public class ApiExceptionHandler {
 		StackTraceElement frame = java.util.Arrays.stream(ex.getStackTrace())
 				.filter(element -> element.getClassName().startsWith("br.com.ofertas."))
 				.findFirst().orElse(null);
+		String correlationId = correlationId();
 		log.atError().addKeyValue("event", "unexpected_error")
+				.addKeyValue("correlation_id", correlationId)
 				.addKeyValue("exception_type", ex.getClass().getName())
 				.addKeyValue("location", frame == null ? "indisponivel" : frame.toString())
+				.setCause(ex)
 				.log("Falha interna");
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body("Erro interno"));
 	}
 
 	private Map<String, String> body(String message) {
-		String id = MDC.get("correlation_id");
+		String id = correlationId();
 		return Map.of("message", message == null ? "Erro na requisicao" : message,
 				"correlationId", id == null ? "indisponivel" : id);
+	}
+
+	private String correlationId() {
+		String id = MDC.get("correlation_id");
+		return id == null ? "indisponivel" : id;
 	}
 }

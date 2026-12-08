@@ -36,6 +36,9 @@ segurança padrão do Spring Security: autenticação e token CSRF são obrigat�
 Sem configuração explícita de usuário, a senha temporária é gerada na inicialização.
 Para criar uma regra de teste, registre primeiro um destino e uma regra diretamente
 no banco; o cadastro pelo painel ainda não foi implementado.
+O `marketplace` da regra é normalizado com `trim` + maiúsculas antes de selecionar
+o coletor. Quando não há coletor compatível, a resposta 422 lista os marketplaces
+disponíveis para diagnóstico.
 
 O coletor informa `discount_pct` em pontos percentuais (por exemplo, 25,00 para
 25%). Preço anterior ausente ou não positivo resulta em desconto desconhecido.
@@ -84,8 +87,10 @@ o projeto ainda não está pronto para operação de produção.
 Os logs de console usam JSON ECS. Cada requisição recebe um `X-Correlation-Id`
 gerado pelo servidor; o mesmo identificador acompanha os logs da execução. Na
 inicialização, logs da aplicação e do Flyway compartilham um identificador.
-Para coleta são registrados apenas o caminho da API (sem parâmetros), status,
-tempo e quantidade; não são registrados resposta, credenciais ou texto de oferta.
+Para coleta, os eventos `collection_started`, `collection_completed` e
+`collection_failed` registram `correlation_id`, marketplace da regra (bruto e
+normalizado), status da chamada ao marketplace quando disponível, tempo e
+quantidades retornada/salva; não são registrados credenciais nem texto de oferta.
 Avaliação de regras, fila, envio WhatsApp e seus logs/validações ainda não existem.
 Não há endpoints de criação/edição de regra, destino ou webhook a validar; a
 validação atual cobre o identificador da rota existente.
