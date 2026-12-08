@@ -3,8 +3,8 @@ spring:
     name: garimpo
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ofertas}
-    username: ${DB_USER:ofertas}
-    password: ${DB_PASSWORD:}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
